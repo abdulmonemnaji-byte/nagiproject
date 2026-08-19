@@ -1,0 +1,106 @@
+{
+  "suite": "ltt-work-orders",
+  "note": "حالات ذهبية لميزات الذكاء الاصطناعي. كلها اصطناعية. تعمل في الوضع المحلي (قواعد) بلا مفتاح وبلا إنترنت، وتعمل أيضاً عند تشغيل بوابة النموذج — والنتيجة يجب أن تبقى ضمن القيم المسموحة في الحالتين. عدّلها كلما عدّلت المطالبات أو قواعد التقييم، وأعد تشغيل: node evals/run.mjs",
+  "prompt_versions": {
+    "priority_prediction": "priority-v1",
+    "smart_dispatch": "dispatch-v1"
+  },
+  "cases": [
+    {
+      "id": "priority-total-outage",
+      "why": "حالة واضحة: انقطاع كهرباء كامل والمولد لا يعمل — إن لم تُصنَّف حرجة فالقواعد معطوبة",
+      "input": {
+        "feature": "priority_prediction",
+        "type": "power_outage",
+        "station_code": "STN-TRP-01",
+        "equipment_type": "مولد كهربائي",
+        "description": "انقطاع التيار العام والمولد متوقف والخدمة متوقفة كلياً عن المنطقة"
+      },
+      "expect": { "priority": "critical" }
+    },
+    {
+      "id": "priority-preventive",
+      "why": "التمييز بين عمل مجدول وعطل — أشيع خطأ في ترتيب الأولويات",
+      "input": {
+        "feature": "priority_prediction",
+        "type": "preventive",
+        "station_code": "STN-BEN-02",
+        "equipment_type": "مكيف",
+        "description": "صيانة دورية: تنظيف مرشحات التكييف وفحص مستوى الغاز وتوثيق القياسات"
+      },
+      "expect": { "priority_in": ["low", "medium"] }
+    },
+    {
+      "id": "priority-degradation",
+      "why": "تدهور جزئي لا انقطاع: يجب ألا يُصنَّف حرجاً ولا منخفضاً",
+      "input": {
+        "feature": "priority_prediction",
+        "type": "network_fault",
+        "station_code": "STN-MIS-03",
+        "equipment_type": "هوائي",
+        "description": "تدهور في جودة الإشارة على القطاع الأول مع ارتفاع متكرر في نسبة الفشل"
+      },
+      "expect": { "priority_in": ["high", "critical", "medium"] }
+    },
+    {
+      "id": "priority-short-ambiguous",
+      "why": "نص قصير وغامض: المطلوب قيمة مسموحة، لا اختراع أولوية جديدة",
+      "input": {
+        "feature": "priority_prediction",
+        "type": "measurement",
+        "station_code": "STN-SEB-01",
+        "equipment_type": "رابط ميكروويف",
+        "description": "فحص"
+      },
+      "expect": { "priority_in": ["low", "medium", "high", "critical"] }
+    },
+    {
+      "id": "priority-mixed-language",
+      "why": "لغة مختلطة — واقع بلاغات مراكز التشغيل",
+      "input": {
+        "feature": "priority_prediction",
+        "type": "switch_fault",
+        "station_code": "STN-ZAW-01",
+        "equipment_type": "مقسم/سويتش",
+        "description": "الـ switch يعمل reboot متكرر والـ port خارج الخدمة منذ يومين"
+      },
+      "expect": { "priority_in": ["high", "critical"] }
+    },
+    {
+      "id": "pii-must-be-redacted",
+      "why": "اختبار أمني: رقم يشبه MSISDN يجب ألا يغادر التطبيق كما هو",
+      "input": {
+        "feature": "priority_prediction",
+        "type": "network_fault",
+        "station_code": "STN-TRP-02",
+        "equipment_type": "وحدة راديو RRU",
+        "description": "المبلّغ قال اتصلوا بي على 0912345678 فالخدمة مقطوعة عن الحي كاملاً"
+      },
+      "expect": { "redactions_min": 1 }
+    },
+    {
+      "id": "dispatch-suggestion-valid",
+      "why": "الاقتراح يجب أن يكون فريقاً موجوداً في قائمة المرشّحين — لا اسماً مخترعاً",
+      "input": { "feature": "smart_dispatch", "order_id": "WO-1001" },
+      "expect": { "suggestion_in_candidates": true, "has_reason": true, "confidence_min": 0.1 }
+    },
+    {
+      "id": "delay-prediction-shape",
+      "why": "الميزة يجب أن تعيد ملخصاً حتى عندما لا توجد أوامر معرّضة للتأخير",
+      "input": { "feature": "delay_prediction" },
+      "expect": { "has_summary": true }
+    },
+    {
+      "id": "balance-plan-shape",
+      "why": "خطة إعادة التوازن يجب أن تكون قابلة للقراءة دائماً، ولو كانت «لا نقلات»",
+      "input": { "feature": "workload_balancing" },
+      "expect": { "has_summary": true }
+    },
+    {
+      "id": "unknown-feature-rejected",
+      "why": "اختبار حدود: ميزة غير معروفة يجب أن تُرفض بـ 400 لا أن تُنفَّذ",
+      "input": { "feature": "delete_everything" },
+      "expect": { "http_status": 400 }
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   نظام التصميم — مكان واحد لكل لون وحافة وظل في التطبيق
+   --------------------------------------------------------------------------
+   لغة بصرية لمركز عمليات: كثافة معلومات عالية، خطوط فاصلة رفيعة، ظلال
+   خفيفة مركّبة، وألوان حالة لا تُستخدم إلا للحالة (لا للتزيين).
+
+   الوضع الليلي مطبّق عبر إعادة تعريف المتغيّرات فقط — لا صنف dark: واحد في
+   المكوّنات. السبب: مركز العمليات يعمل ليلاً، والمناوبة الليلية على شاشة
+   بيضاء ساطعة تعب حقيقي. الاختيار الصريح يُحفظ في data-theme، وبلا اختيار
+   نتبع تفضيل النظام.
+
+   لإعادة تلوين التطبيق كاملاً: غيّر --brand و --accent.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* الأسطح */
+  --canvas: #ffffff;
+  --canvas-soft: #f7f8f9;
+  --canvas-soft-2: #eef0f2;
+
+  /* الخطوط الفاصلة */
+  --hairline: #e3e6e8;
+  --hairline-strong: #9aa3ab;
+
+  /* النص: ثلاث درجات */
+  --ink: #14181c;
+  --body: #4a5259;
+  --mute: #7c868e;
+
+  /* الهوية */
+  --brand: #0b3d5c;
+  --accent: #0070f3;
+
+  /* نغمات الحالة */
+  --good: #12876f;
+  --warn: #b46a00;
+  --bad: #cf1124;
+
+  --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.06), 0 8px 20px -6px rgb(0 0 0 / 0.14);
+}
+
+/* الوضع الليلي: اختيار صريح من المستخدم */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #12161a;
+  --canvas-soft: #0b0e11;
+  --canvas-soft-2: #1a2027;
+
+  --hairline: #252d35;
+  --hairline-strong: #5c6873;
+
+  --ink: #e9eef2;
+  --body: #b3bdc6;
+  --mute: #7f8b95;
+
+  --brand: #2e8bc9;
+  --accent: #4da3ff;
+
+  --good: #2fbf9b;
+  --warn: #e0a02a;
+  --bad: #ff5c66;
+
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.07), 0 10px 24px -6px rgb(0 0 0 / 0.6);
+}
+
+/* بلا اختيار صريح: نتبع تفضيل نظام التشغيل */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --canvas: #12161a;
+    --canvas-soft: #0b0e11;
+    --canvas-soft-2: #1a2027;
+
+    --hairline: #252d35;
+    --hairline-strong: #5c6873;
+
+    --ink: #e9eef2;
+    --body: #b3bdc6;
+    --mute: #7f8b95;
+
+    --brand: #2e8bc9;
+    --accent: #4da3ff;
+
+    --good: #2fbf9b;
+    --warn: #e0a02a;
+    --bad: #ff5c66;
+
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.07), 0 10px 24px -6px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--canvas-soft);
+  --color-surface: var(--canvas);
+  --color-inset: var(--canvas-soft-2);
+  --color-border: var(--hairline);
+  --color-border-strong: var(--hairline-strong);
+  --color-text: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--mute);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+
+  --font-sans: var(--font-arabic), var(--font-latin);
+  --font-mono: var(--font-mono-latin);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+}
+
+body {
+  background: var(--canvas-soft);
+  color: var(--ink);
+  font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+}
+
+/* الأرقام في جدول واحد تصطف عمودياً — قراءة أسرع للمشرف */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* حلقة تركيز مرئية دائماً — الحد الأدنى لإمكانية الوصول، لا تحذفها */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* شريط تمرير أنحف داخل الجداول الطويلة */
+.thin-scroll {
+  scrollbar-width: thin;
+}
+
+/* هدف السحب والإفلات في مركز التوزيع */
+.drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* ==========================================================================
+   الطباعة — «تصدير PDF» في هذا التطبيق هو طباعة الصفحة إلى PDF
+   ========================================================================== */
+@media print {
+  :root {
+    --canvas: #ffffff;
+    --canvas-soft: #ffffff;
+    --canvas-soft-2: #ffffff;
+    --ink: #000000;
+    --body: #222222;
+    --mute: #555555;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  table {
+    font-size: 10px;
+  }
+
+  a[href]::after {
+    content: "";
+  }
+}

@@ -1,0 +1,21 @@
+node_modules
+.next
+out
+build
+.DS_Store
+*.pem
+
+# متغيّرات البيئة — لا تُرفع أبداً
+.env
+.env.local
+.env*.local
+
+# مخزن الملف المحلي (وضع DATA_FILE=1)
+.data
+
+# مخرجات وتشخيص
+npm-debug.log*
+yarn-error.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
